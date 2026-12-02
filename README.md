@@ -120,7 +120,7 @@ signals (feiten + één quote i.p.v. logo-soup). Signatuur: het rode richtkruis 
 "het exacte punt waar geboord/gezaagd wordt".
 
 ## Projecten
-- Eén bron: `PROJECTEN` in `app.py` (elf projecten, 86 foto's, in de volgorde van de lijst:
+- Eén bron: `PROJECTEN` in `app.py` (elf projecten, 87 foto's, in de volgorde van de lijst:
   door de klant vastgesteld, niet sorteren). De homepage toont het project met
   `"uitgelicht": True` (tussen Werkzaamheden en Werkwijze); `/projecten` toont ze allemaal.
 - Titels, categorieën en teksten zijn letterlijk van de klant. Een lege `categorie` toont

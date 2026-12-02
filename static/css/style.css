@@ -566,7 +566,7 @@ body.menu-open .burger span:nth-child(3) { transform: translateY(-5px) rotate(-4
 
 /* ======================================================================== */
 /* WERKGEBIED - compacte band: lichtgrijs tussen twee witte secties, kop    */
-/* links en tekst + kerngegevens rechts op het 12-kolomsraster. Geen beeld. */
+/* links en één zin rechts op het 12-kolomsraster. Geen beeld.             */
 /* ======================================================================== */
 .werkgebied {
   background: var(--paper-2);
@@ -585,33 +585,12 @@ body.menu-open .burger span:nth-child(3) { transform: translateY(-5px) rotate(-4
 .werkgebied__kop h2.display { font-size: clamp(1.9rem, 1.1rem + 2.1vw, 3.2rem); }
 .werkgebied__tekst { grid-column: 8 / -1; }
 .werkgebied__tekst > p {
-  margin: 0 0 1.4rem;
-  max-width: 44ch;
+  margin: 0;
+  max-width: 38ch;
+  font-size: clamp(1.05rem, .95rem + .4vw, 1.3rem);
+  line-height: 1.55;
   color: var(--ink-2);
   text-wrap: pretty;
-}
-.werkgebied__gegevens {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--col-gap);
-  margin: 0;
-}
-.werkgebied__gegevens div { border-top: 1px solid var(--line); padding-top: .8rem; }
-.werkgebied__gegevens dt {
-  font-family: var(--f-mono);
-  font-size: .72rem;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: .3rem;
-}
-.werkgebied__gegevens dd {
-  margin: 0;
-  font-family: var(--f-display);
-  font-weight: 700;
-  font-size: clamp(1.05rem, .95rem + .3vw, 1.25rem);
-  line-height: 1.25;
-  color: var(--ink);
 }
 @media (max-width: 860px) {
   .werkgebied__kop, .werkgebied__tekst { grid-column: 1 / -1; }
@@ -764,7 +743,7 @@ body.menu-open .burger span:nth-child(3) { transform: translateY(-5px) rotate(-4
 .footer__bottom {
   border-top: 1px solid var(--line);
   padding-block: 1.6rem;
-  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
   font-family: var(--f-mono);
   font-size: .76rem;
   color: var(--muted);
@@ -887,70 +866,30 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .nav-fallback a:hover { color: var(--red); }
 
-/* Maker-signature ("ident"): vast rechtsonder, op dezelfde plek/hoogte en
-   grootte als de bovenste floating knop. Alleen zichtbaar bij de
-   footer; tijdens scrollen staan daar de contactknoppen. */
-.ident__wrap {
-  position: fixed;
-  right: clamp(1rem, 3vw, 2rem);
-  bottom: calc(clamp(1rem, 3vw, 2rem) + 54px + 0.7rem);
-  z-index: 69;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  opacity: 0;
-  transform: translateY(12px);
-  pointer-events: none;
-  transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
-}
-.ident__wrap.show {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
+/* Maker-signature: onderdeel van de onderste footerbalk */
 .ident {
   display: inline-flex;
   align-items: center;
-  gap: 0;
-  color: var(--muted);
+  gap: .55rem;
+  color: inherit;
   text-decoration: none;
-  opacity: 0.45;
-  transition: opacity 0.35s ease, color 0.35s ease;
+  transition: color .3s var(--ease);
 }
 .ident__cur {
   display: block;
-  flex: 0 0 auto;
-  height: 48px;
+  height: 18px;
   width: auto;
-  /* Blauw logo wordt grijs zodat het in de BEBO-footer inblendt */
-  filter: grayscale(1) brightness(0.55) contrast(1.05);
-  transition: filter 0.35s ease;
+  /* blauw logo wordt grijs, zodat het bij de rest van de balk past */
+  filter: grayscale(1) brightness(.6);
+  transition: filter .3s var(--ease);
 }
-.ident__name {
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  white-space: nowrap;
-  max-width: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition: max-width 0.4s ease, opacity 0.35s ease;
+.ident:focus-visible { color: var(--red); }
+.ident:focus-visible .ident__cur { filter: none; }
+@media (hover: hover) and (pointer: fine) {
+  .ident:hover { color: var(--red); }
+  .ident:hover .ident__cur { filter: none; }
 }
-.ident:hover,
-.ident:focus-visible {
-  opacity: 0.95;
-  color: var(--ink);
-}
-.ident:hover .ident__cur,
-.ident:focus-visible .ident__cur {
-  filter: grayscale(1) brightness(0.4) contrast(1.1);
-}
-.ident:hover .ident__name,
-.ident:focus-visible .ident__name {
-  max-width: 140px;
-  opacity: 1;
-  margin-right: 0.6rem;
-}
+@media (max-width: 720px) { .ident { min-height: 44px; } }   /* ruim raakvlak */
 
 /* Egalere regelafbreking in lopende tekst (minder weeskinderen) */
 .lede, .dienst p, .offerte__intro p, .quote blockquote { text-wrap: pretty; }
@@ -1078,32 +1017,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .uitgelicht__cta { margin-top: 1.3rem; }
 
 /* --- /projecten ---------------------------------------------------------- */
-.pagina-kop { padding-top: clamp(6.5rem, 13vh, 9rem); padding-bottom: 0; }
+.pagina-kop { padding-top: clamp(8rem, 16vh, 11rem); padding-bottom: 0; }
 .pagina-kop .sec-head { margin-bottom: 0; }
-/* Terug naar home (alleen /projecten): klein, op het raster, rood accent */
-.terug {
-  display: inline-flex; align-items: center; gap: .6rem;
-  min-height: 44px;                 /* ruim raakvlak op telefoons */
-  margin: 0 0 clamp(1.2rem, 2.5vw, 2rem);
-  padding: .55rem .9rem .55rem .7rem;
-  font-family: var(--f-body);
-  font-weight: 600;
-  font-size: .95rem;
-  color: var(--ink);
-  text-decoration: none;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  transition: border-color .25s var(--ease), color .25s var(--ease);
-}
-.terug svg { color: var(--red); transition: transform .25s var(--ease); }
-.terug:hover { border-color: var(--ink); }
-.terug:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) {
-  .terug:hover svg { transform: translateX(-3px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .terug, .terug svg { transition: none; }
-}
 /* Paginakop in de maat van de sectiekoppen, geen aparte grote hero */
 .pagina-kop h1.display { font-size: clamp(2.1rem, 1.2rem + 2.9vw, 4.4rem); font-weight: 700; }
 .projecten-sectie { padding-top: clamp(2.8rem, 5vw, 4.5rem); }

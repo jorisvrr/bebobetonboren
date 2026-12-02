@@ -273,7 +273,7 @@ PROJECTEN = [
         "categorie": "Voorbereiding elektra en bouwkundige aanpassingen.",
         "tekst": [
             "Boren van dozen en frezen van sleuven ter voorbereiding van de nieuwe elektra installatie.",
-            "Inzagen van nieuwe deuropening.",
+            "Inzagen van een nieuwe deuropening.",
         ],
         "cover_focus": "50% 50%",
         # De inzending noemt 6 foto's; 01-05 kwamen eerst, 06 (D06.webp) op 10-11-2026.
@@ -405,9 +405,11 @@ PROJECTEN = [
             ("05", "Kruipluik in de vloer bij een entree, naast de deurmat"),
             ("06", "Omtrek van een kruipluik uitgeboord in een betonvloer"),
             ("07", "Gemonteerd kruipluik in een betonvloer"),
-            ("08", "Kruipluik in de vloer van een trappenhuis"),
-            ("09", "Kruipluik in een gietvloer onder een stalen trap"),
-            ("10", "Kruipluik in de vloer voor een stalen trap"),
+            # 2-12-2026: K08 is nieuw; de oude 08-10 zijn volgens de klant nu 09-11
+            ("08", "Open sparing met ingewerkt kader in de vloer van een trappenhuis"),
+            ("09", "Kruipluik in de vloer van een trappenhuis"),
+            ("10", "Kruipluik in een gietvloer onder een stalen trap"),
+            ("11", "Kruipluik in de vloer voor een stalen trap"),
         ],
         "uitgelicht": False,
     },

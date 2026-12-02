@@ -15,7 +15,6 @@
      De StaggeredMenu-header wordt door React (async) gerenderd, dus we
      zoeken 'm elke scroll opnieuw op. */
   var float = document.getElementById('float');
-  var ident = document.getElementById('ident');
   var footerEl = document.querySelector('.footer');
   // Fotohero (homepage): de menubalk blijft transparant boven de foto en wordt
   // pas wit zodra de hero bijna uit beeld is. Elders: na 24px, zoals altijd.
@@ -32,7 +31,6 @@
     }
     var atFooter = footerEl && footerEl.getBoundingClientRect().top < window.innerHeight - 40;
     if (float) float.classList.toggle('show', y > window.innerHeight * 0.4 && !atFooter);
-    if (ident) ident.classList.toggle('show', !!atFooter);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();

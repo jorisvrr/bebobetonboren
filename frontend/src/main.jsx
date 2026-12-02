@@ -18,7 +18,10 @@ if (menuRoot) {
   const telLink = menuRoot.dataset.telLink || '';
   const email = menuRoot.dataset.email || '';
 
+  // Op /projecten staat Home bovenaan; op de homepage zelf is dat niet nodig.
+  const opProjecten = /^\/projecten\/?$/.test(window.location.pathname);
   const items = [
+    ...(opProjecten ? [{ label: 'Home', ariaLabel: 'Naar de homepage', link: '/' }] : []),
     { label: 'Werkzaamheden', ariaLabel: 'Naar werkzaamheden', link: '/#diensten' },
     { label: 'Werkwijze', ariaLabel: 'Naar werkwijze', link: '/#werkwijze' },
     { label: 'Waarom BEBO', ariaLabel: 'Naar waarom BEBO', link: '/#waarom' },
@@ -60,7 +63,7 @@ if (!isTouch && !prefersReduced) {
   document.body.appendChild(host);
   createRoot(host).render(
     <TargetCursor
-      targetSelector=".btn, .textlink, .terug, .dienst, .chip, .sm-toggle, .sm-panel-item, .sm-socials-link, .sm-logo, .pbeeld--klik, .sc__knop, .float a, .offerte__direct a, .footer__col a, .ident, .field input, .field textarea, .field select"
+      targetSelector=".btn, .textlink, .dienst, .chip, .sm-toggle, .sm-panel-item, .sm-socials-link, .sm-logo, .pbeeld--klik, .sc__knop, .float a, .offerte__direct a, .footer__col a, .ident, .field input, .field textarea, .field select"
       spinDuration={3}
       hideDefaultCursor={false}
     />
