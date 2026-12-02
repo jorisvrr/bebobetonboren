@@ -889,7 +889,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .ident:hover { color: var(--red); }
   .ident:hover .ident__cur { filter: none; }
 }
-@media (max-width: 720px) { .ident { min-height: 44px; } }   /* ruim raakvlak */
+/* alleen het logo: raakvlak van 44px, zonder de balk hoger te maken */
+.ident { width: 44px; height: 44px; margin: -13px -14px -13px 0; justify-content: center; }
+@media (max-width: 720px) { .ident { margin-block: 0; } }
 
 /* Egalere regelafbreking in lopende tekst (minder weeskinderen) */
 .lede, .dienst p, .offerte__intro p, .quote blockquote { text-wrap: pretty; }
