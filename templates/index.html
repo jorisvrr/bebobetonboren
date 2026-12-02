@@ -2,6 +2,7 @@
 {% from "_project.html" import project_beeld, project_fotolijst %}
 
 {% block body_class %} class="heeft-fotohero"{% endblock %}
+{% block theme_color %}#16171B{% endblock %}
 
 {% block head %}
 {% if hero.beeld %}<link rel="preload" as="image" imagesrcset="{% for pad, w in hero.beeld.bronnen %}{{ url_for('static', filename=pad) }} {{ w }}w{{ ', ' if not loop.last }}{% endfor %}" imagesizes="(max-aspect-ratio: 4/5) 200vh, (max-aspect-ratio: 16/9) 185vh, 100vw" fetchpriority="high">{% endif %}
@@ -298,22 +299,22 @@
         <div class="field-row">
           <div class="field">
             <label for="naam">Naam *</label>
-            <input type="text" id="naam" name="naam" placeholder="Voor- en achternaam" required>
+            <input type="text" id="naam" name="naam" placeholder="Voor- en achternaam" required autocomplete="name" autocapitalize="words" enterkeyhint="next">
           </div>
           <div class="field">
             <label for="telefoon">Telefoon</label>
-            <input type="tel" id="telefoon" name="telefoon" placeholder="06 - ...">
+            <input type="tel" id="telefoon" name="telefoon" placeholder="06 - ..." autocomplete="tel" enterkeyhint="next">
           </div>
         </div>
 
         <div class="field-row">
           <div class="field">
             <label for="email">E-mail</label>
-            <input type="email" id="email" name="email" placeholder="naam@bedrijf.nl">
+            <input type="email" id="email" name="email" placeholder="naam@bedrijf.nl" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">
           </div>
           <div class="field">
             <label for="plaats">Plaats / locatie</label>
-            <input type="text" id="plaats" name="plaats" placeholder="Waar staat de klus?">
+            <input type="text" id="plaats" name="plaats" placeholder="Waar staat de klus?" autocapitalize="words" enterkeyhint="next">
           </div>
         </div>
 

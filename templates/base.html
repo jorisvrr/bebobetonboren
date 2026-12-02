@@ -2,7 +2,11 @@
 <html lang="nl"{% if font_preview == "titillium" %} class="font-titillium"{% endif %}>
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- viewport-fit=cover: achtergronden lopen door tot achter de notch; de inhoud
+       houdt via env(safe-area-inset-*) afstand. interactive-widget: op Android
+       maakt het toetsenbord de pagina kleiner i.p.v. het formulier te bedekken.
+       Inzoomen blijft altijd mogelijk (geen maximum-scale/user-scalable). -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <script>document.documentElement.classList.add('js');</script>
   <title>{% block title %}BEBO Betonboren & Zagen - boren, zagen & frezen in Zuid-Holland{% endblock %}</title>
   <meta name="description" content="{% block description %}BEBO Betonboren & Zagen: vakkundig betonboren, wand- en vloerzagen, frezen en precisiesloop in Zuid-Holland. Schoon, recht en op maat. Vraag vrijblijvend een offerte aan.{% endblock %}">
@@ -22,7 +26,11 @@
   <meta name="twitter:description" content="{{ self.description() }}">
   <meta name="twitter:image" content="{{ site_url }}{{ url_for('static', filename='img/og-image.jpg') }}">
 
-  <meta name="theme-color" content="#FFFFFF">
+  <!-- kleur van de statusbalk/browserbalk = kleur bovenaan de pagina. De site
+       heeft geen donkere modus, dus één waarde per pagina (homepage: donkere
+       foto bovenaan; overige pagina's: wit). -->
+  <meta name="theme-color" content="{% block theme_color %}#FFFFFF{% endblock %}">
+  <meta name="color-scheme" content="light">
 
   <!-- Favicons (BEBO-merkteken). SVG voor moderne browsers, PNG-fallbacks,
        apple-touch-icon voor iOS, .ico voor oudere browsers. -->

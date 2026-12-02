@@ -12,6 +12,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh; /* BEBO: zichtbare hoogte op telefoons (adresbalk) */
   z-index: 60;
   overflow: hidden;
 }
@@ -153,7 +154,9 @@
   display: flex;
   flex-direction: column;
   padding: 6.5rem clamp(2rem, 4vw, 3.4rem) 2.4rem;
+  padding-bottom: calc(2.4rem + env(safe-area-inset-bottom, 0px)); /* BEBO: boven de thuisbalk */
   overflow-y: auto;
+  overscroll-behavior: contain; /* BEBO: scrollen in het menu duwt de pagina erachter niet mee */
   z-index: 10;
   pointer-events: auto;
   opacity: 0;
@@ -233,12 +236,15 @@
   opacity: 1;
 }
 
-.sm-socials-list:hover .sm-socials-link {
-  opacity: 0.4;
-}
+/* BEBO: hover alleen met een echte muis, anders blijft het na een tik hangen */
+@media (hover: hover) and (pointer: fine) {
+  .sm-socials-list:hover .sm-socials-link {
+    opacity: 0.4;
+  }
 
-.sm-socials-list:hover .sm-socials-link:hover {
-  opacity: 1;
+  .sm-socials-list:hover .sm-socials-link:hover {
+    opacity: 1;
+  }
 }
 
 .sm-socials-link:focus-visible {
@@ -266,9 +272,12 @@
   transition: color 0.3s ease, opacity 0.3s ease;
 }
 
-.sm-socials-link:hover {
-  color: var(--red, #d2051e);
+@media (hover: hover) and (pointer: fine) {
+  .sm-socials-link:hover {
+    color: var(--red, #d2051e);
+  }
 }
+.sm-socials-link:active { color: var(--red, #d2051e); }
 
 .sm-panel-list {
   list-style: none;
@@ -303,9 +312,12 @@
   transform-origin: 50% 100%;
 }
 
-.sm-panel-item:hover {
-  color: var(--red, #d2051e);
+@media (hover: hover) and (pointer: fine) {
+  .sm-panel-item:hover {
+    color: var(--red, #d2051e);
+  }
 }
+.sm-panel-item:active { color: var(--red, #d2051e); }
 
 .sm-panel-list[data-numbering] {
   counter-reset: smItem;

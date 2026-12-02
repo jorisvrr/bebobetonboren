@@ -81,7 +81,9 @@ a { color: inherit; }
   width: 100%;
   max-width: var(--maxw);
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  /* liggende iPhone: inhoud blijft buiten de notch, achtergronden lopen door */
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
 }
 
 .section { padding-block: var(--section); }
@@ -153,12 +155,18 @@ h3.display { font-size: clamp(1.35rem, 1rem + .75vw, 1.9rem); font-weight: 600; 
   .btn:hover .arrow { transform: translateX(4px); }
 }
 .btn--red { --bg: var(--red); --fg: #fff; }
-.btn--red:hover { background: var(--red-deep); border-color: var(--red-deep); }
+@media (hover: hover) and (pointer: fine) {
+  .btn--red:hover { background: var(--red-deep); border-color: var(--red-deep);
+  }
+}
 .btn--ghost {
   --bg: transparent; --fg: var(--ink);
   border-color: var(--line);
 }
-.btn--ghost:hover { border-color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .btn--ghost:hover { border-color: var(--ink);
+  }
+}
 .btn--lg { padding: 1.2rem 2rem; font-size: 1.05rem; }
 .btn--block { width: 100%; justify-content: center; }
 
@@ -169,7 +177,10 @@ h3.display { font-size: clamp(1.35rem, 1rem + .75vw, 1.9rem); font-weight: 600; 
   padding-bottom: 2px;
   transition: border-color .3s var(--ease);
 }
-.textlink:hover { border-color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .textlink:hover { border-color: var(--ink);
+  }
+}
 
 /* --- Signatuur: richtkruis (boorpunt) ----------------------------------- */
 .crosshair {
@@ -258,7 +269,10 @@ h3.display { font-size: clamp(1.35rem, 1rem + .75vw, 1.9rem); font-weight: 600; 
   color: var(--ink-2);
   transition: color .3s var(--ease);
 }
-.nav__links a:hover { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .nav__links a:hover { color: var(--ink);
+  }
+}
 .nav__cta { display: flex; align-items: center; gap: 1.2rem; }
 .nav__phone {
   font-family: var(--f-mono);
@@ -266,7 +280,10 @@ h3.display { font-size: clamp(1.35rem, 1rem + .75vw, 1.9rem); font-weight: 600; 
   text-decoration: none;
   color: var(--ink);
 }
-.nav__phone:hover { color: var(--red); }
+@media (hover: hover) and (pointer: fine) {
+  .nav__phone:hover { color: var(--red);
+  }
+}
 
 /* Mobiel menupaneel: standaard verborgen, alleen op smal scherm getoond */
 .nav__panel { display: none; }
@@ -443,7 +460,10 @@ body.menu-open .burger span:nth-child(3) { transform: translateY(-5px) rotate(-4
   display: flex;
   flex-direction: column;
 }
-.dienst:hover { background: var(--paper-2); }
+@media (hover: hover) and (pointer: fine) {
+  .dienst:hover { background: var(--paper-2);
+  }
+}
 .dienst__top {
   display: flex;
   align-items: baseline;
@@ -637,7 +657,10 @@ body.menu-open .burger span:nth-child(3) { transform: translateY(-5px) rotate(-4
   padding: .55rem 0;
   color: var(--on-dark);
 }
-.offerte__direct a:hover { color: var(--red); }
+@media (hover: hover) and (pointer: fine) {
+  .offerte__direct a:hover { color: var(--red);
+  }
+}
 .offerte__direct .ico { color: var(--red); width: 18px; }
 
 /* Formulier */
@@ -664,7 +687,10 @@ body.menu-open .burger span:nth-child(3) { transform: translateY(-5px) rotate(-4
   cursor: pointer;
   transition: border-color .25s var(--ease), background .25s var(--ease), color .25s;
 }
-.chip:hover { border-color: var(--on-dark-mut); }
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover { border-color: var(--on-dark-mut);
+  }
+}
 .chip[aria-pressed="true"] {
   background: var(--red);
   border-color: var(--red);
@@ -739,10 +765,14 @@ body.menu-open .burger span:nth-child(3) { transform: translateY(-5px) rotate(-4
   margin: 0 0 1.2rem;
 }
 .footer__col a, .footer__col p { text-decoration: none; color: var(--ink-2); margin: 0 0 .55rem; display: block; }
-.footer__col a:hover { color: var(--red); }
+@media (hover: hover) and (pointer: fine) {
+  .footer__col a:hover { color: var(--red);
+  }
+}
 .footer__bottom {
   border-top: 1px solid var(--line);
   padding-block: 1.6rem;
+  padding-bottom: calc(1.6rem + env(safe-area-inset-bottom, 0px));
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
   font-family: var(--f-mono);
   font-size: .76rem;
@@ -754,8 +784,8 @@ body.menu-open .burger span:nth-child(3) { transform: translateY(-5px) rotate(-4
 /* ======================================================================== */
 .float {
   position: fixed;
-  right: clamp(1rem, 3vw, 2rem);
-  bottom: clamp(1rem, 3vw, 2rem);
+  right: calc(clamp(1rem, 3vw, 2rem) + env(safe-area-inset-right, 0px));
+  bottom: calc(clamp(1rem, 3vw, 2rem) + env(safe-area-inset-bottom, 0px));
   z-index: 70;
   display: flex; flex-direction: column; gap: .7rem;
   opacity: 0; transform: translateY(12px);
@@ -864,7 +894,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   text-decoration: none;
   font-weight: 600;
 }
-.nav-fallback a:hover { color: var(--red); }
+@media (hover: hover) and (pointer: fine) {
+  .nav-fallback a:hover { color: var(--red);
+  }
+}
 
 /* Maker-signature: onderdeel van de onderste footerbalk */
 .ident {
@@ -1068,8 +1101,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   padding: .55rem .75rem;
   transition: background .3s var(--ease);
 }
-.pbeeld--klik:hover .pbeeld__aantal,
 .pbeeld--klik:focus-visible .pbeeld__aantal { background: var(--red); }
+@media (hover: hover) and (pointer: fine) {
+  .pbeeld--klik:hover .pbeeld__aantal { background: var(--red);
+  }
+}
 
 /* --- Foto vergroten (static/js/lightbox.js) --------------------------------
    Eén foto volledig in beeld op een donkere achtergrond. Geen 3D, geen
@@ -1090,6 +1126,7 @@ html.lb-open .target-cursor-wrapper { visibility: hidden !important; }
 .lb {
   position: fixed; inset: 0;
   width: 100%; height: 100%;
+  height: 100dvh;               /* zichtbare hoogte, ook met de adresbalk in beeld */
   max-width: none; max-height: none;
   margin: 0; padding: 0;
   border: 0;
@@ -1107,6 +1144,9 @@ html.lb-open .target-cursor-wrapper { visibility: hidden !important; }
   display: flex; align-items: center; justify-content: space-between;
   gap: 1rem;
   padding: .9rem var(--gutter);
+  padding-top: calc(.9rem + env(safe-area-inset-top, 0px));
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
 }
 .lb__titel {
   margin: 0;
@@ -1135,6 +1175,10 @@ html.lb-open .target-cursor-wrapper { visibility: hidden !important; }
   justify-items: center;
   align-items: center;
   padding: 0 calc(var(--gutter) + 60px) clamp(1rem, 3vh, 2rem);
+  padding-bottom: calc(clamp(1rem, 3vh, 2rem) + env(safe-area-inset-bottom, 0px));
+  /* horizontaal vegen is voor de fotoweergave (vorige/volgende); knijpen
+     om in te zoomen blijft gewoon werken */
+  touch-action: pan-y pinch-zoom;
 }
 .lb__beeld img {
   display: block;
@@ -1158,7 +1202,10 @@ html.lb-open .target-cursor-wrapper { visibility: hidden !important; }
   cursor: pointer;
   transition: border-color .2s var(--ease), background .2s var(--ease);
 }
-.lb__knop:hover { border-color: #fff; background: rgba(255, 255, 255, .1); }
+@media (hover: hover) and (pointer: fine) {
+  .lb__knop:hover { border-color: #fff; background: rgba(255, 255, 255, .1);
+  }
+}
 .lb__knop:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .lb__knop[hidden] { display: none; }
 .lb__vorige, .lb__volgende { position: absolute; top: 50%; transform: translateY(-50%); }
@@ -1169,8 +1216,8 @@ html.lb-open .target-cursor-wrapper { visibility: hidden !important; }
   .lb { grid-template-rows: auto minmax(0, 1fr) auto; }
   .lb__beeld { padding: 0 0 1rem; }
   .lb__vorige, .lb__volgende { position: static; transform: none; }
-  .lb__vorige { grid-row: 3; justify-self: start; margin: 0 0 1rem var(--gutter); }
-  .lb__volgende { grid-row: 3; justify-self: end; margin: 0 var(--gutter) 1rem 0; }
+  .lb__vorige { grid-row: 3; justify-self: start; margin: 0 0 calc(1rem + env(safe-area-inset-bottom, 0px)) var(--gutter); }
+  .lb__volgende { grid-row: 3; justify-self: end; margin: 0 var(--gutter) calc(1rem + env(safe-area-inset-bottom, 0px)) 0; }
   .lb__vorige, .lb__volgende { grid-column: 1; }
 }
 
@@ -1306,7 +1353,10 @@ html.lb-open .target-cursor-wrapper { visibility: hidden !important; }
   border-color: rgba(255, 255, 255, .6);
   transition: transform .14s var(--ease), background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
 }
-.btn--licht:hover { background: #fff; color: var(--ink); border-color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .btn--licht:hover { background: #fff; color: var(--ink); border-color: #fff;
+  }
+}
 
 /* Voetregel: werkgebied - scroll - herkomst van de foto */
 .fhero__voet {
@@ -1360,6 +1410,9 @@ html.lb-open .target-cursor-wrapper { visibility: hidden !important; }
    pas wit na de hero, zie main.js). Kantlijn gelijk aan de inhoud. */
 body .staggered-menu-header {
   padding-inline: max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter)));
+  padding-left: max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter)), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter)), env(safe-area-inset-right, 0px));
+  padding-top: calc(.62rem + env(safe-area-inset-top, 0px));
 }
 /* Donker verloop over de volle breedte achter de balk, loopt transparant uit
    in de foto. Zit op de (vaste) balk zelf, zodat het ook tijdens het scrollen
@@ -1392,15 +1445,20 @@ body .sm-toggle {
   background: rgba(255, 255, 255, .9);
   transition: background .25s var(--ease), border-color .25s var(--ease), color .25s var(--ease);
 }
-body .sm-toggle:hover { border-color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  body .sm-toggle:hover { border-color: var(--ink);
+  }
+}
 .heeft-fotohero .staggered-menu-wrapper:not([data-open]) .staggered-menu-header:not(.is-scrolled) .sm-toggle {
   color: #fff !important;
   background: rgba(16, 17, 20, .74);   /* ook leesbaar boven lichte diashowfoto's */
   border-color: rgba(255, 255, 255, .34);
 }
-.heeft-fotohero .staggered-menu-wrapper:not([data-open]) .staggered-menu-header:not(.is-scrolled) .sm-toggle:hover {
-  background: rgba(16, 17, 20, .78);
-  border-color: rgba(255, 255, 255, .62);
+@media (hover: hover) and (pointer: fine) {
+  .heeft-fotohero .staggered-menu-wrapper:not([data-open]) .staggered-menu-header:not(.is-scrolled) .sm-toggle:hover {
+    background: rgba(16, 17, 20, .78);
+    border-color: rgba(255, 255, 255, .62);
+  }
 }
 /* Icoon: dicht = drie streepjes (de onderste kort, in BEBO-rood); open = het
    bestaande plus-teken dat naar een kruis draait. Alleen CSS: de animatie van
@@ -1540,6 +1598,34 @@ body .sm-icon-line { transition: opacity .2s ease; }
   .waarom__kop, .waarom__beeld { grid-column: 1 / -1; }
   .usp--rij { grid-template-columns: 1fr; row-gap: 1.6rem; }
 }
+
+/* ======================================================================== */
+/* MOBIEL - native gevoel op telefoons                                      */
+/* Hover-effecten staan allemaal achter (hover: hover) and (pointer: fine), */
+/* zodat ze na een tik niet blijven "hangen". Hier de rest van de basis.    */
+/* ======================================================================== */
+/* geen grijze/blauwe flits bij tikken; elke bediening heeft eigen :active */
+html { -webkit-tap-highlight-color: transparent; }
+/* geen wachttijd op een dubbeltik-zoom: tik = meteen klik */
+a, button, summary, label, input, select, textarea, [role="button"] { touch-action: manipulation; }
+/* lang indrukken selecteert geen knoptekst en opent geen menu op bedieningselementen;
+   gewone tekst (adres, telefoonnummer, teksten) blijft selecteerbaar */
+.btn, button, .chip, .sm-logo, .sm-toggle, .sm-panel-item, .lb__knop, .pbeeld--klik, .dienst__mark, .float a, .ident {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* feedback zodra de vinger landt (ook met muis bij indrukken) */
+.btn--red:active { background: var(--red-deep); border-color: var(--red-deep); }
+.btn--licht:active { background: #fff; color: var(--ink); border-color: #fff; }
+.btn--ghost:active { border-color: var(--ink); }
+.textlink:active { border-color: var(--ink); }
+.chip:active { border-color: var(--on-dark-mut); }
+body .sm-toggle:active { transform: scale(.97); }
+.pbeeld--klik:active .pbeeld__aantal { background: var(--red); }
+.pbeeld--klik:active img { opacity: .92; }
+.lb__knop:active { background: rgba(255, 255, 255, .14); border-color: #fff; transform: scale(.96); }
+.footer__col a:active, .offerte__direct a:active, .nav-fallback a:active { color: var(--red); }
 
 /* ======================================================================== */
 /* LETTERTYPE-PREVIEW: Titillium Web (BEBO-stijlguide) - nog niet definitief */
