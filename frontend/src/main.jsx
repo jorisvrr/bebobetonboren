@@ -1,7 +1,11 @@
 import { createRoot } from 'react-dom/client';
+import { inject } from '@vercel/analytics';
 import TargetCursor from './components/TargetCursor.jsx';
 import StaggeredMenu from './components/StaggeredMenu.jsx';
 import './bebo-overrides.css';
+
+/* Initialize Vercel Web Analytics */
+inject();
 
 /* Capabilities - we volgen het React Bits-advies: effecten uit op mobiel
    en bij prefers-reduced-motion, en zwaar WebGL pas laden wanneer nodig. */
