@@ -21,17 +21,18 @@ python app.py
    - `SECRET_KEY` → een lange willekeurige string.
 6. Na een geslaagde build: **Settings → Networking → Generate Domain** om de
    site publiek te maken (anders blijft de service "Unexposed").
-7. (Optioneel) e-mailnotificaties - zet ook de `SMTP_*`-vars (zie `.env.example`).
+7. Offerteformulier: zet `RESEND_API_KEY`, `RESEND_FROM` en `QUOTE_EMAIL_TO` (zie `.env.example`).
 
 > Werkt de build via Railpack i.p.v. de Dockerfile? Dan pinnen `.python-version`
 > (3.12) en de `Procfile` (`gunicorn app:app`) alsnog de juiste setup.
 
-> Let op: op Railway is de filesystem niet persistent. Wil je leads bewaren,
-> gebruik dan de SMTP-notificatie of koppel later een database/airtable.
+> Offerteaanvragen worden niet op schijf bewaard: ze gaan via Resend naar `QUOTE_EMAIL_TO`.
+> Tests (met nagebootste Resend): `python3 -m unittest discover tests`.
 
 ## Waar staat wat
 ```
-app.py                 Flask-app + offerte-afhandeling (validatie, opslag, mail)
+app.py                 Flask-app + offerte-afhandeling (validatie, spam, dubbele aanvragen)
+offerte_mail.py        offerte-mail opmaken en via Resend versturen
 templates/
   base.html            nav, footer, zwevend belknopje, betontextuur-filter
   index.html           hero (diashow), diensten, uitgelicht project, werkwijze, waarom, voor wie, offerte
@@ -66,7 +67,7 @@ data/leads.jsonl       binnengekomen aanvragen (één JSON per regel)
 
 ## Nog te doen voor livegang
 - [ ] De voorbeeldquote bij "Waarom BEBO" vervangen door een **echte** klantreferentie.
-- [ ] `SECRET_KEY` + (optioneel) SMTP-variabelen instellen op Railway.
+- [ ] `SECRET_KEY` instellen.
 - [ ] Eigen domein koppelen (bebobetonboren.nl).
 - [ ] Privacy/cookie-tekst toevoegen als je later tracking/analytics gebruikt.
 

@@ -6,14 +6,19 @@ Een moderne, lead-genererende site met een offerte-aanvraag als kern.
 Belangrijk voor deployment (Railway):
 - Start command: `gunicorn app:app`  (staat ook in Procfile)
 - De PORT wordt door Railway via de omgevingsvariabele PORT aangeleverd.
-- Offerteaanvragen worden gemaild naar MAIL_TO (standaard info@bebobetonboren.nl)
-  via de SMTP_* env vars (zie .env.example) en bijgeschreven in data/leads.jsonl.
-  Op Vercel is de schijf niet blijvend: zonder werkende SMTP krijgt de bezoeker
-  daar een foutmelding met het telefoonnummer in plaats van een bedankpagina.
+- Offerteaanvragen gaan via Resend naar QUOTE_EMAIL_TO (zie offerte_mail.py en
+  .env.example). De bezoeker ziet pas "bedankt" als Resend de mail heeft
+  aangenomen; anders een foutmelding, met behoud van de ingevulde gegevens.
 """
 
 import os
+import re
 import json
+import time
+import uuid
+import hashlib
+import hmac
+import logging
 import mimetypes
 import smtplib
 import datetime
@@ -26,13 +31,37 @@ from flask import (
     request,
     redirect,
     url_for,
-    flash,
+    session,
+    jsonify,
     send_from_directory,
     Response,
 )
 
+from itsdangerous import BadSignature, URLSafeTimedSerializer
+
+import offerte_mail
+
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "verander-mij-in-productie")
+logging.basicConfig(level=logging.INFO)
+
+
+def _geheim():
+    """SECRET_KEY, of anders een sleutel die van de Resend-sleutel is afgeleid.
+
+    Zo staat er in productie nooit een sleutel die in de openbare code te lezen is.
+    """
+    eigen = os.environ.get("SECRET_KEY", "").strip()
+    resend = os.environ.get("RESEND_API_KEY", "").strip()
+    if not eigen and resend:
+        return hmac.new(resend.encode(), b"bebo-website-sessie", hashlib.sha256).hexdigest()
+    return eigen or "alleen-lokaal"
+
+
+app.secret_key = _geheim()
+app.config.update(
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=bool(os.environ.get("VERCEL")),
+)
 
 # Python 3.12 (Vercel) kent .webp niet in zijn standaardlijst; zonder deze regel
 # gaan de projectfoto's de deur uit als "application/octet-stream".
@@ -71,7 +100,6 @@ def inject_seo_globals():
 
 DATA_DIR = Path(__file__).parent / "data"
 DATA_DIR.mkdir(exist_ok=True)
-LEADS_FILE = DATA_DIR / "leads.jsonl"
 INTAKE_FILE = DATA_DIR / "intake.jsonl"
 
 # Diensten die als chips in het offerteformulier verschijnen en die
@@ -682,54 +710,6 @@ def _uitgelicht():
     return next((p for p in alle if p.get("uitgelicht")), alle[0] if alle else None)
 
 
-def _save_lead(lead: dict) -> bool:
-    """Schrijf de lead regel-voor-regel weg (append-only). True als het gelukt is."""
-    try:
-        with LEADS_FILE.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(lead, ensure_ascii=False) + "\n")
-        return True
-    except OSError as exc:  # bijv. alleen-lezen schijf op Vercel
-        app.logger.warning("Lead opslaan mislukt: %s", exc)
-        return False
-
-
-def _email_lead(lead: dict) -> bool:
-    """Mail de offerteaanvraag naar het bedrijf. True als de mailserver hem aannam.
-
-    Ontvanger: MAIL_TO, standaard het bedrijfsadres (info@bebobetonboren.nl).
-    """
-    host = os.environ.get("SMTP_HOST")
-    if not host:
-        return False
-    try:
-        msg = EmailMessage()
-        diensten = ", ".join(DIENST_LABELS.get(d, d) for d in lead["diensten"]) or "-"
-        msg["Subject"] = f"Nieuwe offerteaanvraag - {lead['naam']}"
-        msg["From"] = os.environ.get("SMTP_FROM", os.environ["SMTP_USER"])
-        msg["To"] = os.environ.get("MAIL_TO", BEDRIJF["email"])
-        if lead["email"]:
-            msg["Reply-To"] = lead["email"]
-        msg.set_content(
-            f"Nieuwe aanvraag via de website\n\n"
-            f"Naam:       {lead['naam']}\n"
-            f"Telefoon:   {lead['telefoon']}\n"
-            f"E-mail:     {lead['email']}\n"
-            f"Plaats:     {lead['plaats']}\n"
-            f"Werk:       {diensten}\n"
-            f"Planning:   {lead['planning']}\n\n"
-            f"Omschrijving:\n{lead['omschrijving']}\n\n"
-            f"Ontvangen:  {lead['ontvangen']}\n"
-        )
-        with smtplib.SMTP(host, int(os.environ.get("SMTP_PORT", 587)), timeout=15) as s:
-            s.starttls()
-            s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"])
-            s.send_message(msg)
-        return True
-    except Exception as exc:  # noqa: BLE001 - de bezoeker krijgt hieronder een nette melding
-        app.logger.warning("Offerte-mail mislukt: %s", exc)
-        return False
-
-
 def _save_intake(record: dict) -> None:
     """Bewaar een content-intake (append-only)."""
     with INTAKE_FILE.open("a", encoding="utf-8") as fh:
@@ -856,10 +836,14 @@ def sitemap():
     return Response(body, mimetype="application/xml")
 
 
-@app.route("/")
-def index():
+def _home(waarden=None, fout="", fout_veld="", kaartje=""):
+    """De homepage; na een mislukte aanvraag met de ingevulde gegevens erin."""
     return render_template(
         "index.html",
+        form=waarden or {},
+        fout=fout,
+        fout_veld=fout_veld,
+        kaartje=kaartje or _nieuw_kaartje(),
         diensten=DIENSTEN,
         bedrijf=BEDRIJF,
         sectoren=SECTOREN,
@@ -868,6 +852,11 @@ def index():
         uitgelicht=_uitgelicht(),
         hero=_hero(),
     )
+
+
+@app.route("/")
+def index():
+    return _home()
 
 
 @app.route("/projecten")
@@ -880,54 +869,143 @@ def projecten():
     )
 
 
-@app.route("/offerte", methods=["POST"])
+# ---------------------------------------------------------------------------
+# OFFERTEFORMULIER
+# Het formulier krijgt een ondertekend "kaartje" mee (nummer + tijd). Daarmee
+# herkennen we robots (te snel ingevuld) en dubbele aanvragen (zelfde nummer).
+# ---------------------------------------------------------------------------
+MIN_INVULTIJD = 3          # seconden
+DUBBEL_VENSTER = 15 * 60   # zelfde aanvraag binnen deze tijd: niet nog eens mailen
+MAX_AANVRAAG = 64 * 1024   # bytes
+MAX_PER_IP = 6             # aanvragen per 10 minuten (per serverproces)
+MAX_LENGTE = {"naam": 120, "telefoon": 40, "email": 254, "plaats": 160,
+              "planning": 60, "omschrijving": 5000}
+PLANNINGEN = ("Zo snel mogelijk", "Binnen 2 weken", "Binnen een maand", "Later / in overleg")
+EMAIL_RE = re.compile(
+    r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@"
+    r"(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}")
+MELDING_MISLUKT = (
+    "Het versturen is niet gelukt. Je gegevens staan er nog: probeer het opnieuw, "
+    "bel ons op {} of mail naar {}.".format(BEDRIJF["tel"], BEDRIJF["email"]))
+MELDING_TWIJFEL = (
+    "Je aanvraag is mogelijk al bij ons binnengekomen, maar we weten het niet zeker. "
+    "Bel ons even op {} of mail naar {}.".format(BEDRIJF["tel"], BEDRIJF["email"]))
+_per_ip = {}
+
+
+def _zegel():
+    return URLSafeTimedSerializer(app.secret_key, salt="offerte-kaartje")
+
+
+def _nieuw_kaartje():
+    return _zegel().dumps(uuid.uuid4().hex)
+
+
+def _lees_kaartje(tekst):
+    """(nummer, leeftijd in seconden), of (None, 0) bij een ongeldig kaartje."""
+    try:
+        nummer, gemaakt = _zegel().loads(tekst, return_timestamp=True)
+    except BadSignature:
+        return None, 0
+    return nummer, time.time() - gemaakt.timestamp()
+
+
+def _te_vaak():
+    ip = request.headers.get("X-Real-Ip") or request.remote_addr or "?"
+    nu = time.time()
+    recent = [t for t in _per_ip.get(ip, []) if nu - t < 600]
+    if len(_per_ip) > 1000:
+        _per_ip.clear()
+    _per_ip[ip] = recent + [nu]
+    return len(recent) >= MAX_PER_IP
+
+
+def _veld(naam):
+    """Tekst uit het formulier zonder stuurtekens; alleen omschrijving houdt regels."""
+    tekst = request.form.get(naam, "").replace("\r\n", "\n").replace("\r", "\n")
+    if naam != "omschrijving":
+        tekst = " ".join(tekst.split())
+    return "".join(c for c in tekst if c == "\n" or c.isprintable()).strip()
+
+
+def _offerte_fout(melding, status, waarden=None, veld=""):
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify(ok=False, melding=melding, veld=veld, kaartje=_nieuw_kaartje()
+                       if status == 409 else ""), status
+    # Zelfde kaartje houden: een tweede poging telt dan niet als nieuwe aanvraag.
+    oud = request.form.get("kaartje", "") if waarden and status != 409 else ""
+    return _home(waarden, melding, veld, oud if _lees_kaartje(oud)[0] else ""), status
+
+
+def _andere_site():
+    return request.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none")
+
+
+@app.route("/offerte", methods=["GET", "POST"])
 def offerte():
-    # Honeypot: bots vullen dit verborgen veld in, mensen niet.
+    if request.method == "GET":
+        return redirect(url_for("index") + "#offerte")
+    request.max_content_length = MAX_AANVRAAG
+    if (request.content_length or 0) > MAX_AANVRAAG:
+        return _offerte_fout("De aanvraag is te groot. Kort de omschrijving in.", 413)
+    if _andere_site():
+        return _offerte_fout(MELDING_MISLUKT, 403)
+
+    w = {naam: _veld(naam) for naam in MAX_LENGTE}
+    w["diensten"] = [d["id"] for d in DIENSTEN if d["id"] in request.form.getlist("diensten")]
+
+    # Lokvakje: bots vullen dit in, mensen zien het niet. Geen "bedankt" tonen:
+    # dat mag alleen als er echt een mail is verstuurd.
     if request.form.get("website"):
-        return redirect(url_for("bedankt"))
+        return _offerte_fout(MELDING_MISLUKT, 400, w)
+    if len(w["naam"]) < 2:
+        return _offerte_fout("Vul minimaal je naam en een telefoonnummer of e-mailadres in.",
+                             422, w, "naam")
+    if not w["telefoon"] and not w["email"]:
+        return _offerte_fout("Vul minimaal je naam en een telefoonnummer of e-mailadres in.",
+                             422, w, "telefoon")
+    if w["telefoon"] and sum(c.isdigit() for c in w["telefoon"]) < 8:
+        return _offerte_fout("Controleer je telefoonnummer.", 422, w, "telefoon")
+    if w["email"] and (not EMAIL_RE.fullmatch(w["email"]) or ".." in w["email"]):
+        return _offerte_fout("Controleer je e-mailadres.", 422, w, "email")
+    for naam, lengte in MAX_LENGTE.items():
+        if len(w[naam]) > lengte:
+            return _offerte_fout("Deze tekst is te lang (maximaal {} tekens).".format(lengte),
+                                 422, w, naam)
+    if w["planning"] not in PLANNINGEN:
+        w["planning"] = ""
 
-    naam = request.form.get("naam", "").strip()
-    telefoon = request.form.get("telefoon", "").strip()
-    email = request.form.get("email", "").strip()
-    plaats = request.form.get("plaats", "").strip()
-    omschrijving = request.form.get("omschrijving", "").strip()
-    planning = request.form.get("planning", "").strip() or "Niet opgegeven"
-    diensten = [d for d in request.form.getlist("diensten") if d in DIENST_IDS]
+    nummer, leeftijd = _lees_kaartje(request.form.get("kaartje", ""))
+    if not nummer:
+        return _offerte_fout("Het formulier was verlopen. Klik nog een keer op versturen.", 409, w)
+    if leeftijd < MIN_INVULTIJD:
+        return _offerte_fout("Dat ging wel erg snel. Wacht even en klik nog een keer.", 429, w)
 
-    fouten = []
-    if len(naam) < 2:
-        fouten.append("naam")
-    if not telefoon and not email:
-        fouten.append("contact")
+    vinger = hashlib.sha256(
+        (nummer + json.dumps(w, sort_keys=True)).encode("utf-8")).hexdigest()
+    vorige = session.get("aanvraag") or {}
+    if vorige.get("v") == vinger and time.time() - vorige.get("t", 0) < DUBBEL_VENSTER:
+        return _offerte_klaar(vorige.get("id", ""))
+    if _te_vaak():
+        return _offerte_fout("Er zijn te veel aanvragen achter elkaar verstuurd. Bel ons op {}."
+                             .format(BEDRIJF["tel"]), 429, w)
 
-    if fouten:
-        flash("Vul minimaal je naam en een telefoonnummer of e-mailadres in.", "error")
-        return redirect(url_for("index") + "#offerte")
+    lead = dict(w, diensten=[DIENST_LABELS[d] for d in w["diensten"]],
+                planning=w["planning"] or "Maakt niet uit / weet ik nog niet")
+    try:
+        mail_id = offerte_mail.verstuur(lead, "offerte-" + vinger)
+    except offerte_mail.MogelijkAlVerstuurd:
+        return _offerte_fout(MELDING_TWIJFEL, 502, w)
+    except offerte_mail.MailFout:
+        return _offerte_fout(MELDING_MISLUKT, 502, w)
+    session["aanvraag"] = {"v": vinger, "t": int(time.time()), "id": mail_id}
+    return _offerte_klaar(mail_id)
 
-    lead = {
-        "naam": naam,
-        "telefoon": telefoon,
-        "email": email,
-        "plaats": plaats,
-        "diensten": diensten,
-        "omschrijving": omschrijving,
-        "planning": planning,
-        "ontvangen": datetime.datetime.now().isoformat(timespec="seconds"),
-        "bron": request.headers.get("Referer", "direct"),
-    }
-    opgeslagen = _save_lead(lead)
-    gemaild = _email_lead(lead)
-    # Alleen "bedankt" tonen als de aanvraag echt is aangekomen: gemaild, of
-    # opgeslagen op een schijf die blijft bestaan. Op Vercel verdwijnt de schijf
-    # na elke aanvraag, dus daar telt alleen de mail.
-    if not (gemaild or (opgeslagen and not os.environ.get("VERCEL"))):
-        flash(
-            "Het versturen is niet gelukt. Bel ons op {} of mail naar {}, "
-            "dan helpen we je direct.".format(BEDRIJF["tel"], BEDRIJF["email"]),
-            "error",
-        )
-        return redirect(url_for("index") + "#offerte")
-    return redirect(url_for("bedankt"))
+
+def _offerte_klaar(mail_id):
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify(ok=True, id=mail_id, naar=url_for("bedankt"))
+    return redirect(url_for("bedankt"), 303)
 
 
 @app.route("/intake", methods=["GET", "POST"])

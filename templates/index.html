@@ -277,60 +277,55 @@
     </div>
 
     <div class="reveal" data-delay="1">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          {% for category, message in messages %}
-            <div class="flash" style="margin-bottom:1.5rem;">{{ message }}</div>
-          {% endfor %}
-        {% endif %}
-      {% endwith %}
+      <div class="flash" id="offerteFout" role="alert" style="margin-bottom:1.5rem;"{% if not fout %} hidden{% endif %}>{{ fout }}</div>
 
-      <form class="form" action="{{ url_for('offerte') }}" method="post" novalidate>
+      <form class="form" id="offerteForm" action="{{ url_for('offerte') }}" method="post" novalidate>
+        <input type="hidden" name="kaartje" value="{{ kaartje }}">
         <div>
           <span class="form__chips-label">Wat moet er gebeuren? (meerdere mogelijk)</span>
           <div class="chips" id="chips">
             {% for d in diensten %}
-            <button type="button" class="chip" aria-pressed="false" data-value="{{ d.id }}">{{ d.titel }}</button>
+            <button type="button" class="chip" aria-pressed="{{ 'true' if d.id in form.diensten|default([]) else 'false' }}" data-value="{{ d.id }}">{{ d.titel }}</button>
             {% endfor %}
           </div>
-          <div id="chipInputs"></div>
+          <div id="chipInputs">{% for d in form.diensten|default([]) %}<input type="hidden" name="diensten" value="{{ d }}">{% endfor %}</div>
         </div>
 
         <div class="field-row">
           <div class="field">
             <label for="naam">Naam *</label>
-            <input type="text" id="naam" name="naam" placeholder="Voor- en achternaam" required autocomplete="name" autocapitalize="words" enterkeyhint="next">
+            <input type="text" id="naam" name="naam" value="{{ form.naam }}" maxlength="120"{% if fout_veld == 'naam' %} autofocus aria-invalid="true"{% endif %} placeholder="Voor- en achternaam" required autocomplete="name" autocapitalize="words" enterkeyhint="next">
           </div>
           <div class="field">
             <label for="telefoon">Telefoon</label>
-            <input type="tel" id="telefoon" name="telefoon" placeholder="06 - ..." autocomplete="tel" enterkeyhint="next">
+            <input type="tel" id="telefoon" name="telefoon" value="{{ form.telefoon }}" maxlength="40"{% if fout_veld == 'telefoon' %} autofocus aria-invalid="true"{% endif %} placeholder="06 - ..." autocomplete="tel" enterkeyhint="next">
           </div>
         </div>
 
         <div class="field-row">
           <div class="field">
             <label for="email">E-mail</label>
-            <input type="email" id="email" name="email" placeholder="naam@bedrijf.nl" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">
+            <input type="email" id="email" name="email" value="{{ form.email }}" maxlength="254"{% if fout_veld == 'email' %} autofocus aria-invalid="true"{% endif %} placeholder="naam@bedrijf.nl" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">
           </div>
           <div class="field">
             <label for="plaats">Plaats / locatie</label>
-            <input type="text" id="plaats" name="plaats" placeholder="Waar staat de klus?" autocapitalize="words" enterkeyhint="next">
+            <input type="text" id="plaats" name="plaats" value="{{ form.plaats }}" maxlength="160"{% if fout_veld == 'plaats' %} autofocus aria-invalid="true"{% endif %} placeholder="Waar staat de klus?" autocapitalize="words" enterkeyhint="next">
           </div>
         </div>
 
         <div class="field">
           <label for="omschrijving">Omschrijving</label>
-          <textarea id="omschrijving" name="omschrijving" placeholder="Bijv. kernboring Ø150 door betonvloer, 2e etage, t.b.v. ventilatie."></textarea>
+          <textarea id="omschrijving" name="omschrijving" maxlength="5000" placeholder="Bijv. kernboring Ø150 door betonvloer, 2e etage, t.b.v. ventilatie.">{{ form.omschrijving }}</textarea>
         </div>
 
         <div class="field">
           <label for="planning">Gewenste planning</label>
           <select id="planning" name="planning">
             <option value="">Maakt niet uit / weet ik nog niet</option>
-            <option>Zo snel mogelijk</option>
-            <option>Binnen 2 weken</option>
-            <option>Binnen een maand</option>
-            <option>Later / in overleg</option>
+            <option{% if form.planning == "Zo snel mogelijk" %} selected{% endif %}>Zo snel mogelijk</option>
+            <option{% if form.planning == "Binnen 2 weken" %} selected{% endif %}>Binnen 2 weken</option>
+            <option{% if form.planning == "Binnen een maand" %} selected{% endif %}>Binnen een maand</option>
+            <option{% if form.planning == "Later / in overleg" %} selected{% endif %}>Later / in overleg</option>
           </select>
         </div>
 
@@ -351,6 +346,7 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/offerte.js') }}" defer></script>
 {% if hero.dias and hero.dias|length > 1 %}
 <script src="{{ url_for('static', filename='js/diashow.js') }}" defer></script>
 {% endif %}
